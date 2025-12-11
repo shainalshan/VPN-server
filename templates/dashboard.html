@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN // ADMIN_CORE</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --accent-color: #00ff41;
+            /* Hacker Green */
+            --danger-color: #ff3333;
+            --panel-bg: #161b22;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-color);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        th {
+            color: var(--accent-color);
+        }
+
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            box-shadow: 0 0 5px var(--accent-color);
+        }
+
+        .btn {
+            background-color: transparent;
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--danger-color);
+            color: white;
+            box-shadow: 0 0 10px var(--danger-color);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #21262d;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-color);
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .stat-box:last-child {
+            margin-right: 0;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #8b949e;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; margin-bottom: 20px;">
+            <h1 style="border: none; padding: 0; margin: 0;">// SERVER_CONTROL_NODE</h1>
+            <div style="display: flex; align-items: center;">
+                <span id="server-status"
+                    style="margin-right: 15px; font-weight: bold; color: var(--accent-color);">ONLINE</span>
+                <a href="/logout" class="btn" style="text-decoration: none;">LOGOUT</a>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">ACTIVE_NODES</div>
+                <div class="stat-value" id="client-count">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">UPTIME</div>
+                <div class="stat-value" id="uptime">00:00:00</div>
+            </div>
+        </div>
+
+        <!-- Clients Panel -->
+        <div class="panel">
+            <h3>CONNECTED_OBJECTS</h3>
+            <table id="clients-table">
+                <thead>
+                    <tr>
+                        <th>STATUS</th>
+                        <th>USER</th> <!-- New Column -->
+                        <th>ADDRESS</th>
+                        <th>VIRTUAL_IP</th>
+                        <th>BYTES_IN</th>
+                        <th>BYTES_OUT</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Populated via JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- User Database Panel -->
+        <div class="panel">
+            <h3>USER_DATABASE (ACCESS_KEYS)</h3>
+            <div id="add-user-form">
+                <input type="text" id="new-username" placeholder="Enter Username..."
+                    style="background: #0d1117; color: white; border: 1px solid #30363d; padding: 5px;">
+                <input type="text" id="new-password" placeholder="Enter Password..."
+                    style="background: #0d1117; color: white; border: 1px solid #30363d; padding: 5px;">
+                <button class="btn" onclick="addUser()">[ADD_USER]</button>
+            </div>
+            <table id="db-users-table" style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>USERNAME</th>
+                        <th>STATUS</th>
+                        <th>CREATED</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Populated via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="detail-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100;">
+        <div
+            style="background: var(--panel-bg); width: 80%; max-width: 800px; margin: 50px auto; padding: 20px; border: 1px solid var(--accent-color); border-radius: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: var(--accent-color);">TRAFFIC_ANALYSIS_LOG</h2>
+                <button class="btn" onclick="closeModal()">CLOSE</button>
+            </div>
+            <div id="modal-content" style="max-height: 500px; overflow-y: auto;">
+                Loading...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Modal & Traffic Logic ---
+        let currentDetailId = null;
+
+        function showDetails(clientId) {
+            currentDetailId = clientId;
+            document.getElementById('detail-modal').style.display = 'block';
+            fetchLogs();
+        }
+
+        function closeModal() {
+            currentDetailId = null;
+            document.getElementById('detail-modal').style.display = 'none';
+        }
+
+        function fetchLogs() {
+            if (!currentDetailId) return;
+
+            fetch(`/api/client/${currentDetailId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) return;
+
+                    let html = `
+                        <h3>NODE: ${data.vip} (${data.address})</h3>
+                        <table>
+                            <thead><tr><th>TIME</th><th>PROTO</th><th>SRC</th><th>DST</th><th>SIZE</th></tr></thead>
+                            <tbody>
+                    `;
+
+                    // Show logs in reverse (newest first)
+                    [...data.logs].reverse().forEach(log => {
+                        html += `
+                            <tr>
+                                <td>${log.time}</td>
+                                <td>${log.proto}</td>
+                                <td>${log.src}</td>
+                                <td>${log.dst}</td>
+                                <td>${log.size}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `</tbody></table>`;
+                    document.getElementById('modal-content').innerHTML = html;
+                });
+        }
+
+        // Refresh logs if modal is open
+        setInterval(() => {
+            if (currentDetailId) fetchLogs();
+        }, 1000);
+
+
+        // --- Main Logic ---
+        function loadClients() {
+            fetch('/api/clients')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#clients-table tbody');
+                    tbody.innerHTML = '';
+
+                    document.getElementById('client-count').innerText = data.length;
+
+                    data.forEach(client => {
+                        const tr = document.createElement('tr');
+                        // Make the VIP clickable
+                        tr.innerHTML = `
+                            <td><span class="status-dot"></span>Active</td>
+                            <td style="color: white; font-weight: bold;">${client.username}</td>
+                            <td>${client.address}</td>
+                            <td><a href="#" onclick="showDetails('${client.id}')" style="color: var(--accent-color); font-weight: bold; text-decoration: none;">${client.vip || 'Assigning...'} [VIEW_LOGS]</a></td>
+                            <td>${client.bytes_in}</td>
+                            <td>${client.bytes_out}</td>
+                            <td><button class="btn" onclick="kick('${client.id}')">TERMINATE</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function kick(clientId) {
+            if (confirm('Confirm termination of node connection?')) {
+                fetch(`/api/kick/${clientId}`, { method: 'POST' })
+                    .then(() => loadClients());
+            }
+        }
+
+        // --- Database Functions ---
+        function loadDbUsers() {
+            fetch('/api/db/users')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#db-users-table tbody');
+                    tbody.innerHTML = '';
+
+                    data.forEach(u => {
+                        const tr = document.createElement('tr');
+                        const statusColor = u.is_active ? 'var(--accent-color)' : 'var(--danger-color)';
+                        const actionBtn = u.is_active
+                            ? `<button class="btn" onclick="revokeUser('${u.username}')">REVOKE</button>`
+                            : 'REVOKED';
+
+                        tr.innerHTML = `
+                            <td>${u.id}</td>
+                            <td>${u.username}</td>
+                            <td><span class="status-dot" style="background-color: ${statusColor}"></span>${u.is_active ? 'ACTIVE' : 'REVOKED'}</td>
+                            <td>${u.created_at}</td>
+                            <td>${actionBtn}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+
+        function addUser() {
+            const username = document.getElementById('new-username').value;
+            const password = document.getElementById('new-password').value;
+            if (!username || !password) return alert("Username and Password required");
+
+            fetch('/api/db/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) alert(data.error);
+                    document.getElementById('new-username').value = '';
+                    document.getElementById('new-password').value = '';
+                    loadDbUsers();
+                });
+        }
+
+        function revokeUser(username) {
+            if (confirm(`Revoke access for ${username}?`)) {
+                fetch(`/api/db/revoke/${username}`, { method: 'POST' })
+                    .then(() => loadDbUsers());
+            }
+        }
+
+        // --- Stats & Init ---
+        let serverStartTime = 0;
+
+        function updateStats() {
+            fetch('/api/stats')
+                .then(res => res.json())
+                .then(data => {
+                    serverStartTime = data.start_time;
+                    updateUptimeDisplay(); // Update immediately
+
+                    document.getElementById('server-status').innerText = 'ONLINE';
+                    document.getElementById('server-status').style.color = 'var(--accent-color)';
+                })
+                .catch(err => {
+                    document.getElementById('server-status').innerText = 'OFFLINE';
+                    document.getElementById('server-status').style.color = 'var(--danger-color)';
+                });
+        }
+
+        function updateUptimeDisplay() {
+            if (!serverStartTime) return;
+
+            const now = Date.now() / 1000;
+            const diff = now - serverStartTime;
+
+            if (diff < 0) return;
+
+            const h = Math.floor(diff / 3600);
+            const m = Math.floor((diff % 3600) / 60);
+            const s = Math.floor(diff % 60);
+
+            const fmt = (n) => n.toString().padStart(2, '0');
+            document.getElementById('uptime').innerText = `${fmt(h)}:${fmt(m)}:${fmt(s)}`;
+        }
+
+        // Poll stats once to get start time, then local tick
+        updateStats();
+        setInterval(updateStats, 10000); // Sync every 10s
+        setInterval(updateUptimeDisplay, 1000); // Tick every 1s
+
+        setInterval(loadClients, 2000);
+        setInterval(loadDbUsers, 5000); // Poll DB every 5s
+        loadClients();
+        loadDbUsers();
+    </script>
+</body>
+
+</html>

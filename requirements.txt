@@ -1,0 +1,4 @@
+crypywin32
+flask
+sqlalchemy
+cryptography

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN // RESET_ACCESS</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .box {
+            background: #161b22;
+            padding: 40px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 300px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #ff3333;
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #d29922;
+            /* Warning Orange/Gold */
+            color: black;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #e3b341;
+        }
+
+        .flash {
+            color: #ff3333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .links {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        a {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <h2>EMERGENCY_RESET</h2>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash">{{ messages[0] }}</div>
+        {% endif %}
+        {% endwith %}
+        <form method="POST">
+            <input type="text" name="master_key" placeholder="Master Key (e.g. Shalu...)" required>
+            <input type="password" name="new_password" placeholder="New Admin Password" required>
+            <button type="submit">RESET_KEY</button>
+        </form>
+        <div class="links">
+            <a href="/login">&lt; Back to Login</a>
+        </div>
+    </div>
+</body>
+
+</html>
